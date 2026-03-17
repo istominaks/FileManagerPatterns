@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using FileManagerPatterns.Adapter;
 
 namespace FileManagerPatterns.Composite
 {
@@ -10,18 +11,14 @@ namespace FileManagerPatterns.Composite
     {
         private List<FileSystemItem> items = new List<FileSystemItem>();
 
-        public Folder(string name) : base(name)
+        public Folder(string name, IFileSystem fileSystem)
+            : base(name, fileSystem)
         {
         }
 
         public void Add(FileSystemItem item)
         {
             items.Add(item);
-        }
-
-        public void Remove(FileSystemItem item)
-        {
-            items.Remove(item);
         }
 
         public override int GetSize()
@@ -39,6 +36,14 @@ namespace FileManagerPatterns.Composite
         public override void Display(int depth)
         {
             Console.WriteLine(new string('-', depth) + "Folder: " + Name);
+
+            // адаптер используется тут
+            var files = fileSystem.ListFiles();
+
+            foreach (var file in files)
+            {
+                Console.WriteLine(new string('-', depth + 2) + "[FS] " + file);
+            }
 
             foreach (var item in items)
             {

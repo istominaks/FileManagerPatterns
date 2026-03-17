@@ -9,15 +9,20 @@ namespace FileManagerPatterns
     {
         static void Main(string[] args)
         {
-            Console.WriteLine("=== COMPOSITE ===");
+            Console.WriteLine("=== COMPOSITE + ADAPTER ===");
 
-            Folder root = new Folder("Root");
+            // создаем ОДИН адаптер
+            CloudStorageAPI cloudApi = new CloudStorageAPI();
+            IFileSystem fileSystem = new CloudStorageAdapter(cloudApi);
 
-            FileItem file1 = new FileItem("file1.txt", 10);
-            FileItem file2 = new FileItem("file2.txt", 20);
+            // передаем его в компоновщик
+            Folder root = new Folder("Root", fileSystem);
 
-            Folder subFolder = new Folder("Docs");
-            subFolder.Add(new FileItem("doc1.txt", 5));
+            FileItem file1 = new FileItem("file1.txt", 10, fileSystem);
+            FileItem file2 = new FileItem("file2.txt", 20, fileSystem);
+
+            Folder subFolder = new Folder("Docs", fileSystem);
+            subFolder.Add(new FileItem("doc1.txt", 5, fileSystem));
 
             root.Add(file1);
             root.Add(file2);
@@ -28,17 +33,13 @@ namespace FileManagerPatterns
             Console.WriteLine("Total size: " + root.GetSize());
 
             Console.WriteLine();
-            Console.WriteLine("=== ADAPTER + FACADE ===");
+            Console.WriteLine("=== FACADE ===");
 
             IFileSystem local = new LocalFileSystem();
 
-            CloudStorageAPI cloudApi = new CloudStorageAPI();
-            IFileSystem cloud = new CloudStorageAdapter(cloudApi);
-
-            FileManagerFacade facade = new FileManagerFacade(local, cloud);
+            FileManagerFacade facade = new FileManagerFacade(local, fileSystem);
 
             facade.BackupToCloud();
-            facade.SyncFromCloud();
         }
     }
 }

@@ -2,7 +2,8 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-using System.Threading.Tasks;
+using System;
+using FileManagerPatterns.Adapter;
 
 namespace FileManagerPatterns.Composite
 {
@@ -10,7 +11,8 @@ namespace FileManagerPatterns.Composite
     {
         private int size;
 
-        public FileItem(string name, int size) : base(name)
+        public FileItem(string name, int size, IFileSystem fileSystem)
+            : base(name, fileSystem)
         {
             this.size = size;
         }
@@ -22,7 +24,10 @@ namespace FileManagerPatterns.Composite
 
         public override void Display(int depth)
         {
-            Console.WriteLine(new string('-', depth) + "File: " + Name + " (" + size + ")");
+            Console.WriteLine(new string('-', depth) + "File: " + Name);
+
+            // использование адаптера
+            fileSystem.ReadFile(Name);
         }
     }
 }
